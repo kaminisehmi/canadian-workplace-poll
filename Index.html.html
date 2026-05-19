@@ -1,0 +1,350 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --teal:#0F6E56;--teal-l:#E1F5EE;--teal-m:#1D9E75;--teal-d:#085041;
+  --amber:#BA7517;--amber-l:#FAEEDA;
+  --text:#1F2937;--muted:#6B7280;--bd:#E5E7EB;--bg:#F9FAFB;--wh:#fff;
+}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--text)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+#mode-screen{padding:1.5rem;text-align:center}
+.mode-title{font-size:1.1rem;font-weight:600;color:var(--teal-d);margin-bottom:.3rem}
+.mode-sub{font-size:.82rem;color:var(--muted);margin-bottom:1rem}
+.mode-cards{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;max-width:400px;margin:0 auto 1rem}
+.mode-card{background:var(--wh);border:1.5px solid var(--bd);border-radius:14px;padding:1.2rem .8rem;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+.mode-card:hover{border-color:var(--teal-m);background:var(--teal-l)}
+.mc-icon{font-size:1.8rem;margin-bottom:.35rem}
+.mc-label{font-size:.95rem;font-weight:600;color:var(--teal-d)}
+.mc-desc{font-size:.75rem;color:var(--muted);margin-top:.2rem}
+.screen{display:none}
+.screen.active{display:block}
+#presenter{background:#0a1628;color:#fff;border-radius:12px;overflow:hidden}
+.p-hdr{background:#0F6E56;padding:.85rem 1rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.4rem}
+.p-hdr h2{font-size:.9rem;font-weight:700}
+.p-nav{display:flex;gap:.3rem;flex-wrap:wrap;padding:.85rem 1rem .4rem}
+.pnb{background:rgba(255,255,255,.12);border:none;color:#fff;padding:.3rem .65rem;border-radius:16px;font-size:.75rem;cursor:pointer;transition:background .15s}
+.pnb.act{background:rgba(255,255,255,.3);font-weight:600}
+.p-body{padding:.85rem 1rem 1rem}
+.p-q{font-size:1rem;font-weight:700;color:#fff;margin-bottom:.9rem;line-height:1.35}
+.p-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-bottom:1rem}
+.sb{background:rgba(255,255,255,.08);border-radius:10px;padding:.6rem;text-align:center}
+.sv{font-size:1.4rem;font-weight:700;color:#5DCAA5}
+.sl{font-size:.68rem;color:rgba(255,255,255,.55);margin-top:.15rem}
+.bw{margin-bottom:.65rem}
+.bm{display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:.25rem;color:rgba(255,255,255,.8)}
+.bt{background:rgba(255,255,255,.1);border-radius:5px;height:14px;overflow:hidden}
+.bf{height:100%;border-radius:5px;background:#1D9E75;transition:width .6s}
+.bf.lead{background:#5DCAA5}
+.pctrl{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.85rem;padding-top:.85rem;border-top:1px solid rgba(255,255,255,.1)}
+.pb{padding:.4rem .8rem;border-radius:7px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#fff;font-size:.78rem;cursor:pointer;transition:background .15s}
+.pb:hover{background:rgba(255,255,255,.2)}
+.pb.danger{border-color:rgba(239,68,68,.4);color:#fca5a5}
+.live-b{display:inline-flex;align-items:center;gap:.25rem;background:#DC2626;color:#fff;font-size:.65rem;font-weight:700;padding:.2rem .5rem;border-radius:16px}
+.closed-b{background:rgba(255,255,255,.15);color:rgba(255,255,255,.6)}
+.wc-cloud{background:rgba(255,255,255,.05);border-radius:12px;padding:1rem;min-height:120px;display:flex;flex-wrap:wrap;gap:.4rem .6rem;align-items:center;justify-content:center}
+.ww{color:#fff;font-weight:600;transition:all .4s}
+#voter{background:var(--bg)}
+.v-hdr{background:var(--teal);color:#fff;padding:.75rem 1rem;border-radius:12px 12px 0 0}
+.v-hdr h2{font-size:.88rem;font-weight:700}
+.v-hdr p{font-size:.72rem;opacity:.8;margin-top:.15rem}
+.v-body{padding:1rem}
+.v-q{font-size:1rem;font-weight:600;color:var(--teal-d);margin-bottom:.85rem;line-height:1.4}
+.vo{background:var(--wh);border:1.5px solid var(--bd);border-radius:10px;padding:.75rem .9rem;margin-bottom:.5rem;cursor:pointer;display:flex;align-items:center;gap:.6rem;transition:border-color .15s,background .15s}
+.vo:hover{border-color:var(--teal-m);background:var(--teal-l)}
+.vo.sel{border-color:var(--teal);background:var(--teal-l)}
+.vl{width:26px;height:26px;border-radius:50%;background:var(--teal-l);color:var(--teal-d);font-weight:700;font-size:.78rem;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.vo.sel .vl{background:var(--teal);color:#fff}
+.vt{font-size:.85rem;color:var(--text);line-height:1.3}
+.vsub{width:100%;background:var(--teal);color:#fff;border:none;border-radius:10px;padding:.75rem;font-size:.9rem;font-weight:600;cursor:pointer;margin-top:.4rem;transition:background .15s}
+.vsub:hover{background:var(--teal-d)}
+.vsub:disabled{background:var(--bd);color:var(--muted);cursor:default}
+.voted-sc{text-align:center;padding:2rem 1rem}
+.vc{width:52px;height:52px;background:var(--teal-l);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto .75rem;font-size:1.5rem;color:var(--teal)}
+.vctitle{font-size:1rem;font-weight:700;color:var(--teal-d);margin-bottom:.3rem}
+.vcsub{font-size:.83rem;color:var(--muted)}
+.vbw{margin-bottom:.5rem}
+.vbl{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);margin-bottom:.2rem}
+.vbt{background:var(--bd);border-radius:4px;height:7px;overflow:hidden}
+.vbf{height:100%;border-radius:4px;background:var(--teal-m);transition:width .5s}
+.wc-iw{display:flex;gap:.4rem;margin-bottom:.5rem}
+.wc-in{flex:1;border:1.5px solid var(--bd);border-radius:9px;padding:.55rem .75rem;font-size:.88rem;outline:none}
+.wc-in:focus{border-color:var(--teal-m)}
+.wc-ab{background:var(--teal);color:#fff;border:none;border-radius:9px;padding:.55rem .85rem;font-size:.82rem;cursor:pointer}
+.wc-tags{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.6rem}
+.wc-tag{background:var(--teal-l);color:var(--teal-d);border-radius:16px;padding:.25rem .65rem;font-size:.75rem;display:flex;align-items:center;gap:.35rem}
+.wc-tx{cursor:pointer;opacity:.6}
+.back-btn{background:none;border:none;color:rgba(255,255,255,.7);font-size:.75rem;cursor:pointer;padding:.2rem .4rem;border-radius:6px}
+.back-btn:hover{background:rgba(255,255,255,.15);color:#fff}
+</style>
+
+<h2 class="sr-only">Live poll system for Canadian Workplace Culture workshop — presenter and participant views</h2>
+
+<div id="mode-screen">
+  <div class="mode-title">🍁 Canadian Workplace Culture — Live Poll</div>
+  <div class="mode-sub">Choose your role</div>
+  <div class="mode-cards">
+    <div class="mode-card" onclick="enterMode('presenter')">
+      <div class="mc-icon">🖥️</div>
+      <div class="mc-label">Presenter</div>
+      <div class="mc-desc">Big screen + live results</div>
+    </div>
+    <div class="mode-card" onclick="enterMode('voter')">
+      <div class="mc-icon">📱</div>
+      <div class="mc-label">Participant</div>
+      <div class="mc-desc">Vote on your device</div>
+    </div>
+  </div>
+  <div style="font-size:.72rem;color:var(--muted)">Votes sync live across all devices</div>
+</div>
+
+<div id="presenter" class="screen">
+  <div class="p-hdr">
+    <h2>🍁 Presenter view</h2>
+    <div style="display:flex;align-items:center;gap:.5rem">
+      <span id="live-b" class="live-b">● LIVE</span>
+      <button class="back-btn" onclick="goBack()">← Back</button>
+    </div>
+  </div>
+  <div class="p-nav" id="p-nav"></div>
+  <div class="p-body">
+    <div id="p-content"></div>
+    <div class="pctrl">
+      <button class="pb" onclick="resetCurrent()">↺ Reset votes</button>
+      <button class="pb" id="toggle-btn" onclick="togglePoll()">⏸ Close poll</button>
+      <button class="pb danger" onclick="resetAll()">✕ Reset all</button>
+    </div>
+    <div style="margin-top:.75rem;padding:.6rem .85rem;background:rgba(255,255,255,.06);border-radius:10px;font-size:.72rem;color:rgba(255,255,255,.5)">
+      Share this page with participants → they select "Participant" → vote live → results appear here instantly
+    </div>
+  </div>
+</div>
+
+<div id="voter" class="screen">
+  <div class="v-hdr">
+    <h2>🍁 Canadian Workplace Culture — Live Poll</h2>
+    <p>Select your answer below</p>
+  </div>
+  <div class="v-body" id="v-body"></div>
+  <div style="text-align:center;padding:.5rem 0 .75rem">
+    <button class="pb" onclick="goBack()" style="font-size:.72rem;color:var(--muted);border-color:var(--bd)">← Back to role selection</button>
+  </div>
+</div>
+
+<script>
+const POLLS=[
+  {id:'wc',type:'wordcloud',label:'Ice-Breaker',question:'What is one thing about Canadian culture that surprised you most?',hint:'Add up to 3 words or short phrases'},
+  {id:'p1',type:'choice',label:'Poll 1',question:'My home culture is...',options:['More collectivist — group harmony comes first','More individualist — personal initiative is key','A mix of both!']},
+  {id:'p2',type:'choice',label:'Poll 2',question:'Which characteristic will take the most getting used to?',options:['Politeness — the "sorry" culture surprised me!','Punctuality — time really is money here','Informality — first names with my boss felt strange','Diversity & Collaboration — it\'s refreshing to see']},
+  {id:'p3',type:'choice',label:'Poll 3',question:'In meetings back home, I usually...',options:['Waited to be invited before speaking','Spoke up whenever I had something to add','Stayed quiet unless directly asked','Led or facilitated the discussion']},
+  {id:'p4',type:'choice',label:'Poll 4',question:'Biggest networking challenge in Canada?',options:['Starting conversations with strangers','Following up after meeting someone','Finding events or communities','Understanding "coffee chat" culture']}
+];
+const LETS=['A','B','C','D'];
+let cur=0,mode=null,timer=null;
+
+function vk(id){return 'votes:'+id}
+function ok(id){return 'open:'+id}
+function dk(id){return 'done:'+id}
+function wk(id){return 'wc:'+id}
+
+async function sg(k){try{const r=await window.storage.get(k,true);return r?r.value:null}catch(e){return null}}
+async function ss(k,v){try{await window.storage.set(k,v,true)}catch(e){}}
+
+async function boot(){
+  for(const p of POLLS){
+    if(await sg(ok(p.id))===null) await ss(ok(p.id),'true');
+    if(p.type==='choice'&&await sg(vk(p.id))===null) await ss(vk(p.id),JSON.stringify(p.options.map(()=>0)));
+    if(p.type==='wordcloud'&&await sg(wk(p.id))===null) await ss(wk(p.id),JSON.stringify({}));
+  }
+}
+
+function goBack(){
+  clearInterval(timer);
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('mode-screen').style.display='';
+}
+
+function enterMode(m){
+  mode=m;
+  document.getElementById('mode-screen').style.display='none';
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(m==='presenter'?'presenter':'voter').classList.add('active');
+  if(m==='presenter'){buildNav();renderP();timer=setInterval(renderP,1800);}
+  else{renderV();timer=setInterval(renderV,2000);}
+}
+
+function buildNav(){
+  document.getElementById('p-nav').innerHTML=POLLS.map((p,i)=>
+    `<button class="pnb${i===cur?' act':''}" onclick="selPoll(${i})">${p.label}</button>`).join('');
+}
+function selPoll(i){cur=i;buildNav();renderP();}
+
+async function renderP(){
+  const p=POLLS[cur];
+  const open=(await sg(ok(p.id)))==='true';
+  document.getElementById('live-b').textContent=open?'● LIVE':'⏸ CLOSED';
+  document.getElementById('live-b').className='live-b'+(open?'':' closed-b');
+  document.getElementById('toggle-btn').textContent=open?'⏸ Close poll':'▶ Reopen poll';
+  if(p.type==='wordcloud') await renderPWC(p,open);
+  else await renderPC(p,open);
+}
+
+async function renderPC(p,open){
+  const raw=await sg(vk(p.id));
+  const votes=raw?JSON.parse(raw):p.options.map(()=>0);
+  const total=votes.reduce((a,b)=>a+b,0);
+  const mx=Math.max(...votes,1);
+  let h=`<div class="p-q">${p.question}</div>
+  <div class="p-stats">
+    <div class="sb"><div class="sv">${total}</div><div class="sl">votes</div></div>
+    <div class="sb"><div class="sv">${total>0?LETS[votes.indexOf(Math.max(...votes))]:'—'}</div><div class="sl">leading</div></div>
+    <div class="sb"><div class="sv">${open?'Live':'Closed'}</div><div class="sl">status</div></div>
+  </div>`;
+  p.options.forEach((o,i)=>{
+    const pct=total>0?Math.round(votes[i]/total*100):0;
+    const lead=votes[i]===Math.max(...votes)&&total>0;
+    h+=`<div class="bw"><div class="bm"><span>${LETS[i]}. ${o}</span><span>${votes[i]} (${pct}%)</span></div>
+    <div class="bt"><div class="bf${lead?' lead':''}" style="width:${pct}%"></div></div></div>`;
+  });
+  document.getElementById('p-content').innerHTML=h;
+}
+
+async function renderPWC(p,open){
+  const raw=await sg(wk(p.id));
+  const words=raw?JSON.parse(raw):{};
+  const ents=Object.entries(words).sort((a,b)=>b[1]-a[1]);
+  const total=ents.reduce((s,[,c])=>s+c,0);
+  const mx=ents.length>0?ents[0][1]:1;
+  let h=`<div class="p-q">${p.question}</div>
+  <div class="p-stats">
+    <div class="sb"><div class="sv">${total}</div><div class="sl">responses</div></div>
+    <div class="sb"><div class="sv">${ents.length}</div><div class="sl">unique words</div></div>
+    <div class="sb"><div class="sv">${open?'Live':'Closed'}</div><div class="sl">status</div></div>
+  </div><div class="wc-cloud">`;
+  if(ents.length===0) h+=`<span style="color:rgba(255,255,255,.3);font-size:.85rem">Waiting for responses...</span>`;
+  else ents.forEach(([w,c])=>{
+    const sz=13+Math.round((c/mx)*22);
+    const op=0.65+(c/mx)*0.35;
+    h+=`<span class="ww" style="font-size:${sz}px;opacity:${op}">${w}</span>`;
+  });
+  h+=`</div>`;
+  document.getElementById('p-content').innerHTML=h;
+}
+
+async function togglePoll(){
+  const p=POLLS[cur];
+  const open=(await sg(ok(p.id)))==='true';
+  await ss(ok(p.id),open?'false':'true');
+  renderP();
+}
+async function resetCurrent(){
+  const p=POLLS[cur];
+  if(p.type==='choice') await ss(vk(p.id),JSON.stringify(p.options.map(()=>0)));
+  else await ss(wk(p.id),JSON.stringify({}));
+  renderP();
+}
+async function resetAll(){
+  for(const p of POLLS){
+    if(p.type==='choice') await ss(vk(p.id),JSON.stringify(p.options.map(()=>0)));
+    else await ss(wk(p.id),JSON.stringify({}));
+    await ss(ok(p.id),'true');
+  }
+  renderP();
+}
+
+async function renderV(){
+  let active=null;
+  for(const p of POLLS){
+    if((await sg(ok(p.id)))==='true'){active=p;break;}
+  }
+  const body=document.getElementById('v-body');
+  if(!active){
+    body.innerHTML=`<div style="text-align:center;padding:2.5rem 1rem">
+      <div style="font-size:2rem;margin-bottom:.75rem">⏸</div>
+      <div style="font-size:.95rem;font-weight:600;color:#374151;margin-bottom:.35rem">No active poll right now</div>
+      <div style="color:#6B7280;font-size:.82rem">The presenter will open the next poll shortly.</div></div>`;
+    return;
+  }
+  const done=sessionStorage.getItem(dk(active.id))==='true';
+  if(done){await renderVoted(active,body);return;}
+  if(active.type==='wordcloud') renderWCI(active,body);
+  else renderCI(active,body);
+}
+
+function renderCI(p,body){
+  let sel=null;
+  body.innerHTML=`<div class="v-q">${p.question}</div>`;
+  p.options.forEach((o,i)=>{
+    const d=document.createElement('div');
+    d.className='vo';
+    d.innerHTML=`<div class="vl">${LETS[i]}</div><div class="vt">${o}</div>`;
+    d.onclick=()=>{sel=i;body.querySelectorAll('.vo').forEach(x=>x.classList.remove('sel'));d.classList.add('sel');btn.disabled=false;};
+    body.appendChild(d);
+  });
+  const btn=document.createElement('button');
+  btn.className='vsub';btn.textContent='Submit my vote';btn.disabled=true;
+  btn.onclick=async()=>{
+    if(sel===null)return;btn.disabled=true;btn.textContent='Submitting...';
+    const raw=await sg(vk(p.id));
+    const votes=raw?JSON.parse(raw):p.options.map(()=>0);
+    votes[sel]++;
+    await ss(vk(p.id),JSON.stringify(votes));
+    sessionStorage.setItem(dk(p.id),'true');
+    await renderVoted(p,body);
+  };
+  body.appendChild(btn);
+}
+
+function renderWCI(p,body){
+  let words=[];
+  body.innerHTML=`<div class="v-q">${p.question}</div>
+    <div style="font-size:.75rem;color:#6B7280;margin-bottom:.6rem">${p.hint}</div>
+    <div class="wc-iw"><input class="wc-in" id="wi" placeholder="Type a word..." maxlength="25"/><button class="wc-ab" id="wa">Add</button></div>
+    <div class="wc-tags" id="wt"></div>
+    <button class="vsub" id="ws" disabled>Submit my words</button>`;
+  const inp=body.querySelector('#wi'),tgs=body.querySelector('#wt'),sub=body.querySelector('#ws');
+  function addW(){
+    const w=inp.value.trim().toLowerCase();
+    if(!w||words.length>=3||words.includes(w))return;
+    words.push(w);inp.value='';renderT();sub.disabled=false;
+  }
+  function renderT(){
+    tgs.innerHTML=words.map((w,i)=>`<span class="wc-tag">${w}<span class="wc-tx" data-i="${i}">✕</span></span>`).join('');
+    tgs.querySelectorAll('.wc-tx').forEach(x=>x.onclick=()=>{words.splice(+x.dataset.i,1);renderT();sub.disabled=words.length===0;});
+  }
+  body.querySelector('#wa').onclick=addW;
+  inp.onkeydown=e=>{if(e.key==='Enter')addW();};
+  sub.onclick=async()=>{
+    if(!words.length)return;sub.disabled=true;sub.textContent='Submitting...';
+    const raw=await sg(wk(p.id));
+    const counts=raw?JSON.parse(raw):{};
+    words.forEach(w=>{counts[w]=(counts[w]||0)+1;});
+    await ss(wk(p.id),JSON.stringify(counts));
+    sessionStorage.setItem(dk(p.id),'true');
+    await renderVoted(p,body);
+  };
+}
+
+async function renderVoted(p,body){
+  let res='';
+  if(p.type==='choice'){
+    const raw=await sg(vk(p.id));
+    const votes=raw?JSON.parse(raw):p.options.map(()=>0);
+    const total=votes.reduce((a,b)=>a+b,0);
+    res=`<div style="margin-top:1.2rem"><div style="font-size:.78rem;font-weight:600;color:#374151;margin-bottom:.5rem">Live results</div>
+    ${p.options.map((o,i)=>{
+      const pct=total>0?Math.round(votes[i]/total*100):0;
+      return `<div class="vbw"><div class="vbl"><span>${LETS[i]}. ${o}</span><span>${pct}%</span></div>
+      <div class="vbt"><div class="vbf" style="width:${pct}%"></div></div></div>`;
+    }).join('')}</div>`;
+  }
+  body.innerHTML=`<div class="voted-sc">
+    <div class="vc">✓</div>
+    <div class="vctitle">Vote recorded!</div>
+    <div class="vcsub">Results updating live on the presenter screen.</div>
+    ${res}
+  </div>`;
+}
+
+boot();
+</script>
